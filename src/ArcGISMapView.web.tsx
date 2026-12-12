@@ -27,10 +27,12 @@ import type {
   MarkerAnimationOverlayEntry,
   MapViewControllerInterface,
 } from '@mapconductor/js-sdk-core';
-import type { ArcGISMapViewController } from './ArcGISMapViewController';
+import {
+  ArcGISMapProvider,
+  type ArcGISConfig,
+  type ArcGISMapViewController,
+} from '@mapconductor/js-for-arcgis';
 import type { ArcGISMapViewProps } from './ArcGISMapViewProps';
-import { ArcGISMapProvider } from './ArcGISMapProvider';
-import type { ArcGISConfig } from './ArcGISMapConfig';
 
 const MISSING_API_KEY_MESSAGE =
   'ArcGIS API key is required. Set arcGISMapViewState.apiKey via useArcGISViewState({ apiKey }).';
