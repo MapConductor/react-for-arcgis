@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useObservedMapViewState } from '@mapconductor/js-sdk-react/internal';
 import {
   ArcGISMapViewState,
   type ArcGISMapViewStateInterface,
@@ -19,5 +20,6 @@ export type {
 
 export function useArcGISViewState(params: ArcGISMapViewStateParams = {}): ArcGISMapViewStateInterface {
   const [state] = useState(() => new ArcGISMapViewState(params));
+  useObservedMapViewState(state);
   return state;
 }
