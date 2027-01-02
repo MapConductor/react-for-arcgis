@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { mapViewStateInternal, RasterTilePreferenceKey, markerIconExtentPx, MapViewBinder } from '@mapconductor/js-sdk-core';
 import '@arcgis/core/assets/esri/themes/light/main.css';
-import Attribution from '@arcgis/core/widgets/Attribution';
 import Zoom from '@arcgis/core/widgets/Zoom';
+import { mountAttribution } from './attribution';
 import {
   MapContext,
   MapViewScope,
@@ -52,8 +52,9 @@ function ensureArcGISViewRootStyle(): void {
 }
 /*
   2D は tilt を「地図コンテナごと CSS で傾ける」方式で表現するため、view.ui の中にある
-  Esri 標準 UI（ズーム・帰属表示）は一緒に潰れ、200% に広げたぶん画面外へも出てしまう。
+  Esri 標準 UI（ズーム）は一緒に潰れ、200% に広げたぶん画面外へも出てしまう。
   同じウィジェットを変換の外側へ別途マウントしているので、内側の既定 UI は隠す。
+  （帰属表示は @arcgis/core 5.x から view.ui の外にある。mountAttribution を参照。）
   （view.ui.components = [] / view.ui.remove() は既に生成済みのウィジェットを
   取り除いてくれないため、CSS で確実に消す。）
 */
@@ -284,14 +285,11 @@ export function ArcGISMapView({
     const attributionNode = attributionNodeRef.current;
     if (!zoomNode || !attributionNode) return;
 
-    // `view.ui.components` は view の読み込み完了時に既定値へ戻されるため、
-    // 即時と `when()` の両方で空にする（片方だけだと既定のズーム・帰属表示が残り、
-    // 傾けた平面の中で潰れたまま二重に表示される）。
     const zoom = new Zoom({ view, container: zoomNode });
-    const attribution = new Attribution({ view, container: attributionNode });
+    const unmountAttribution = mountAttribution(view, attributionNode);
     return () => {
       zoom.destroy();
-      attribution.destroy();
+      unmountAttribution();
     };
   }, [isReady]);
 
